@@ -4,6 +4,10 @@ import requests
 import PyPDF2
 from reportlab.platypus import SimpleDocTemplate, Paragraph
 from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import cm
+
 
 
 def ler_datas_pdf(caminho_pdf):
@@ -39,21 +43,27 @@ def pegar_feriados(ano, pais):
         return None
 
 
+
 def gerar_pdf(feriados):
     doc = SimpleDocTemplate("feriados_encontrados.pdf")
     styles = getSampleStyleSheet()
     story = []
 
+    # Título sem <br>
+    story.append(Paragraph("<b>Feriados encontrados:</b>", styles["Title"]))
+    story.append(Spacer(1, 0.5 * cm))  # espaçamento bonito
+
     if not feriados:
-        story.append(Paragraph("Nenhuma data do PDF é feriado.", styles["Normal"]))
+        story.append(Paragraph("Nenhuma data do PDF é um feriado.", styles["Normal"]))
     else:
-        story.append(Paragraph("<b>Feriados encontrados:</b><br><br>", styles["Title"]))
         for f in feriados:
             texto = f"{f['date']} – {f['localName']} ({f['name']})"
             story.append(Paragraph(texto, styles["Normal"]))
+            story.append(Spacer(1, 0.3 * cm))
 
     doc.build(story)
     messagebox.showinfo("PDF gerado", "Criado: feriados_encontrados.pdf")
+
 
 
 
